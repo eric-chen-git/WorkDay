@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>輪班月曆｜E1 / E3 班表查詢</title>
+  <meta name="description" content="做二休二輪班月曆，支援 E1 與 E3 輪替查詢、農曆年月日、台灣／日本國定假日切換與上班休假底色區分。">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="unified-card" aria-labelledby="app-title">
+      <header class="card-header">
+        <div class="title-bar">
+          <h1 id="app-title">輪班月曆</h1>
+          <span class="lunar-year-badge" id="lunar-year-badge"></span>
+        </div>
+
+        <nav class="controls-bar" aria-label="月曆篩選控制列">
+          <!-- 左上：年分下拉 (最多2年，過了自動向後推) -->
+          <div class="control-slot control-left">
+            <select id="year-select" name="year" class="brand-select" aria-label="選擇年分">
+              <button type="button">
+                <selectedcontent></selectedcontent>
+              </button>
+            </select>
+          </div>
+
+          <!-- 中上：班別選擇 (E1 & E3) -->
+          <div class="control-slot control-center">
+            <fieldset class="shift-switch" aria-label="選擇班別">
+              <legend class="visually-hidden">班別選擇</legend>
+              <label class="shift-option">
+                <input type="radio" name="shift" value="E1" checked>
+                <span>E1</span>
+              </label>
+              <label class="shift-option">
+                <input type="radio" name="shift" value="E3">
+                <span>E3</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <!-- 右上：月份下拉 + 重整符號(回到本月) -->
+          <div class="control-slot control-right">
+            <select id="month-select" name="month" class="brand-select" aria-label="選擇月份">
+              <button type="button">
+                <selectedcontent></selectedcontent>
+              </button>
+            </select>
+            <button
+              type="button"
+              class="refresh-btn"
+              id="today-btn"
+              aria-label="回到本月"
+              title="回到本月"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+
+        <div class="status-bar" aria-label="圖例與當月統計">
+          <div class="legend" aria-label="顏色說明">
+            <span class="legend-item">
+              <span class="swatch swatch-work" aria-hidden="true"></span>
+              <span>灰色底：上班日</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch swatch-off" aria-hidden="true"></span>
+              <span>綠色底：休假日</span>
+            </span>
+            <span class="legend-item">
+              <span class="red-sample" aria-hidden="true">紅字</span>
+              <span id="holiday-legend-label">週六日／國定假日</span>
+            </span>
+          </div>
+
+          <div class="month-stats" id="month-stats" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <div role="grid" aria-labelledby="app-title" class="calendar-table-grid">
+        <div class="weekday-header" role="row">
+          <div class="weekday-cell is-holiday-col" role="columnheader" aria-label="星期日">日</div>
+          <div class="weekday-cell" role="columnheader" aria-label="星期一">一</div>
+          <div class="weekday-cell" role="columnheader" aria-label="星期二">二</div>
+          <div class="weekday-cell" role="columnheader" aria-label="星期三">三</div>
+          <div class="weekday-cell" role="columnheader" aria-label="星期四">四</div>
+          <div class="weekday-cell" role="columnheader" aria-label="星期五">五</div>
+          <div class="weekday-cell is-holiday-col" role="columnheader" aria-label="星期六">六</div>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+
+      <footer class="card-footer">
+        <div class="day-detail" id="day-detail" aria-live="polite"></div>
+        <button
+          type="button"
+          class="region-btn"
+          id="jp-holiday-btn"
+          aria-pressed="false"
+          title="切換顯示日本／台灣國定假日"
+        >日本</button>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
