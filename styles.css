@@ -301,57 +301,6 @@
     transform: rotate(-45deg);
   }
 
-  /* Shift segmented control (E1 / E3) */
-  .shift-switch {
-    border: 1px solid var(--border-subtle);
-    background-color: var(--bg-subtle);
-    border-radius: 999px;
-    padding: 0.2rem;
-    display: inline-grid;
-    grid-auto-flow: column;
-    gap: 0.2rem;
-  }
-
-  .shift-option {
-    position: relative;
-    cursor: pointer;
-  }
-
-  .shift-option input {
-    position: absolute;
-    opacity: 0;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: 0;
-  }
-
-  .shift-option span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 4.2rem;
-    min-block-size: 2rem;
-    padding-inline: 0.85rem;
-    border-radius: 999px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
-    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
-    user-select: none;
-    white-space: nowrap;
-  }
-
-  .shift-option:has(input:checked) span {
-    background-color: var(--accent);
-    color: var(--accent-contrast);
-    box-shadow: 0 2px 6px rgb(0 0 0 / 0.16);
-  }
-
-  .shift-option:has(input:focus-visible) span {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
   /* Compact status bar inside unified card */
   .status-bar {
     display: flex;
@@ -605,11 +554,31 @@
     color: var(--off-badge-text);
   }
 
-  .alt-shift-hint {
-    font-size: 0.68rem;
-    font-weight: 600;
-    opacity: 0.78;
-    white-space: nowrap;
+  .day-cell.is-mandatory,
+  .swatch.is-mandatory {
+    background-color: #fecaca;
+    border-color: #f87171;
+    color: #7f1d1d;
+  }
+
+  .day-cell.is-mandatory:hover { background-color: #fca5a5; }
+
+  .is-mandatory .shift-badge {
+    background-color: #991b1b;
+    color: white;
+    text-align: center;
+    text-wrap: balance;
+    padding-inline: 0.15rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .day-cell.is-mandatory,
+    .swatch.is-mandatory {
+      background-color: #651d26;
+      color: #fff1f2;
+    }
+
+    .day-cell.is-mandatory:hover { background-color: #802331; }
   }
 
   /* Compact unified bottom bar */
@@ -664,12 +633,6 @@
       gap: 0.4rem;
     }
 
-    .shift-option span {
-      min-inline-size: 3.3rem;
-      padding-inline: 0.6rem;
-      font-size: 0.84rem;
-    }
-
     .brand-select {
       min-block-size: 2.2rem;
       padding-inline: 0.5rem;
@@ -691,10 +654,6 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 0.08rem;
-    }
-
-    .alt-shift-hint {
-      display: none;
     }
 
     .lunar-full {
@@ -745,7 +704,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .day-cell,
-    .shift-option span,
     .refresh-btn,
     .refresh-btn svg,
     .brand-select {
@@ -766,7 +724,7 @@
       outline: 3px solid Highlight;
     }
 
-    .shift-option:has(input:checked) span {
+    .day-cell.is-mandatory {
       border: 2px solid Highlight;
     }
   }

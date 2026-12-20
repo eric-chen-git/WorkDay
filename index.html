@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>輪班月曆｜E1 / E3 班表查詢</title>
-  <meta name="description" content="做二休二輪班月曆，支援 E1 與 E3 輪替查詢、農曆年月日、台灣／日本國定假日切換與上班休假底色區分。">
+  <title>E3 班輪班月曆</title>
+  <meta name="description" content="E3 班做二休二月曆，標示一般休假、必要休假、農曆及台灣與日本國定假日。">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -27,20 +27,7 @@
             </select>
           </div>
 
-          <!-- 中上：班別選擇 (E1 & E3) -->
-          <div class="control-slot control-center">
-            <fieldset class="shift-switch" aria-label="選擇班別">
-              <legend class="visually-hidden">班別選擇</legend>
-              <label class="shift-option">
-                <input type="radio" name="shift" value="E1" checked>
-                <span>E1</span>
-              </label>
-              <label class="shift-option">
-                <input type="radio" name="shift" value="E3">
-                <span>E3</span>
-              </label>
-            </fieldset>
-          </div>
+          <strong class="control-slot control-center">E3 班</strong>
 
           <!-- 右上：月份下拉 + 重整符號(回到本月) -->
           <div class="control-slot control-right">
@@ -72,7 +59,11 @@
             </span>
             <span class="legend-item">
               <span class="swatch swatch-off" aria-hidden="true"></span>
-              <span>綠色底：休假日</span>
+              <span>綠色底：休假（可加班）</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch is-mandatory" aria-hidden="true"></span>
+              <span>紅色底：必要休假（不能加班）</span>
             </span>
             <span class="legend-item">
               <span class="red-sample" aria-hidden="true">紅字</span>

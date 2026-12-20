@@ -1,9 +1,6 @@
 /**
- * 做二休二輪班月曆 (E1 / E3 輪替)
- *
- * 基準規則：
- * - 2027-01-01、2027-01-02 為 E1 班上班、E3 班休假
- * - 四日循環 (0,1: E1 上班 / E3 休假；2,3: E1 休假 / E3 上班)
+ * E3 做二休二，2027-01-01、01-02 休假。
+ * 必要休假從 2026-12-21 起交替間隔 7 天、5 天。
  * - 年分選擇器最多顯示 2 年，基準年從 2026 起算，當年分超過 2026 時自動向後推兩年
  */
 
@@ -331,18 +328,14 @@ export function getMonthLunarYearLabel(year, month) {
   return `農曆 ${formatSexagenaryYear(startLunar)} → ${formatSexagenaryYear(endLunar)}`;
 }
 
-/**
- * Determine shift statuses for both E1 and E3 on a given date.
- * 2027-01-01 (index 0) and 2027-01-02 (index 1) -> E1 上班, E3 休假.
- * 2027-01-03 (index 2) and 2027-01-04 (index 3) -> E1 休假, E3 上班.
- */
 export function getShiftStatus(year, month, day) {
   const diff = diffDaysFromAnchor(year, month, day);
   const cycleIndex = ((diff % 4) + 4) % 4;
-  const e1Working = cycleIndex < 2;
+  // 以 2027-01-01 為第 0 天，01-02 和 01-09 必休。
+  const phase = ((diff % 12) + 12) % 12;
   return {
-    E1: e1Working,
-    E3: !e1Working,
+    E3: cycleIndex >= 2,
+    mandatoryRest: phase === 1 || phase === 8,
     cycleIndex,
   };
 }
@@ -429,7 +422,6 @@ function initApp() {
   const state = {
     year: initialYear,
     month: initialMonth,
-    shift: 'E1',
     holidayRegion: 'TW',
     selectedDate: { ...today },
     availableYears,
@@ -446,7 +438,6 @@ function initApp() {
   const calendarGrid = document.getElementById('calendar-grid');
   const monthStatsEl = document.getElementById('month-stats');
   const detailContainerEl = document.getElementById('day-detail');
-  const shiftRadios = document.querySelectorAll('input[name="shift"]');
 
   function populateMonthOptions() {
     const months = getSelectableMonths(state.year, state.today);
@@ -484,7 +475,6 @@ function initApp() {
 
   function renderCalendar() {
     const weeks = buildMonthWeeks(state.year, state.month);
-    const otherShift = state.shift === 'E1' ? 'E3' : 'E1';
 
     lunarYearBadgeEl.textContent = getMonthLunarYearLabel(state.year, state.month);
     holidayLegendLabelEl.textContent =
@@ -499,8 +489,7 @@ function initApp() {
       rowEl.setAttribute('role', 'row');
 
       const cellNodes = week.map((cell) => {
-        const shifts = getShiftStatus(cell.year, cell.month, cell.day);
-        const isWork = shifts[state.shift];
+        const { E3: isWork, mandatoryRest } = getShiftStatus(cell.year, cell.month, cell.day);
         const holidayInfo = getCalendarHolidayInfo(cell.year, cell.month, cell.day, state.holidayRegion);
         const lunarInfo = getLunarDateInfo(cell.year, cell.month, cell.day);
 
@@ -524,7 +513,7 @@ function initApp() {
         btn.setAttribute('role', 'gridcell');
         btn.className = [
           'day-cell',
-          isWork ? 'is-work' : 'is-off',
+          isWork ? 'is-work' : mandatoryRest ? 'is-mandatory' : 'is-off',
           cell.isCurrentMonth ? '' : 'is-outside-month',
           holidayInfo.isRedDate ? 'is-calendar-holiday' : '',
           isToday ? 'is-today' : '',
@@ -533,17 +522,16 @@ function initApp() {
           .filter(Boolean)
           .join(' ');
 
-        const statusText = isWork ? '上班' : '休假';
-        const otherStatusText = shifts[otherShift] ? '上班' : '休假';
+        const statusText = isWork ? '上班' : mandatoryRest ? '必要休假' : '休假';
         const holidayAria = holidayInfo.holidayName
           ? `，${holidayInfo.holidayName}`
           : holidayInfo.isWeekend
-            ? '，週末紅字休假日'
+            ? '，週末紅字'
             : '';
 
         btn.setAttribute(
           'aria-label',
-          `${cell.year}年${cell.month}月${cell.day}日 農曆${lunarInfo.fullMonthDay} 星期${holidayInfo.weekdayName}${holidayAria}，${state.shift}班 ${statusText}，${otherShift}班 ${otherStatusText}`,
+          `${cell.year}年${cell.month}月${cell.day}日 農曆${lunarInfo.fullMonthDay} 星期${holidayInfo.weekdayName}${holidayAria}，E3班 ${statusText}${mandatoryRest ? "，不能加班" : ""}`,
         );
         btn.setAttribute('aria-pressed', String(isSelected));
 
@@ -591,11 +579,7 @@ function initApp() {
         shiftBadge.className = 'shift-badge';
         shiftBadge.textContent = statusText;
 
-        const altHint = document.createElement('span');
-        altHint.className = 'alt-shift-hint';
-        altHint.textContent = `${otherShift}${otherStatusText === '上班' ? '上' : '休'}`;
-
-        bottomRow.append(shiftBadge, altHint);
+        bottomRow.append(shiftBadge);
         btn.append(bottomRow);
 
         btn.addEventListener('click', () => {
@@ -623,11 +607,11 @@ function initApp() {
 
     const workPill = document.createElement('span');
     workPill.className = 'stat-pill stat-work';
-    workPill.textContent = `${state.shift} 上班 ${workCount} 天`;
+    workPill.textContent = `E3 上班 ${workCount} 天`;
 
     const offPill = document.createElement('span');
     offPill.className = 'stat-pill stat-off';
-    offPill.textContent = `${state.shift} 休假 ${offCount} 天`;
+    offPill.textContent = `E3 休假 ${offCount} 天`;
 
     monthStatsEl.replaceChildren(workPill, offPill);
   }
@@ -661,15 +645,6 @@ function initApp() {
     selectDefaultDayForMonth();
     renderAll();
   });
-
-  for (const radio of shiftRadios) {
-    radio.addEventListener('change', () => {
-      if (radio.checked) {
-        state.shift = radio.value;
-        renderAll();
-      }
-    });
-  }
 
   todayBtn.addEventListener('click', () => {
     state.year = state.availableYears.includes(state.today.year)
