@@ -336,6 +336,7 @@ export function getShiftStatus(year, month, day) {
   return {
     E3: cycleIndex >= 2,
     mandatoryRest: phase === 1 || phase === 8,
+    highPayOvertime: phase === 0 || phase === 5,
     cycleIndex,
   };
 }
@@ -489,7 +490,7 @@ function initApp() {
       rowEl.setAttribute('role', 'row');
 
       const cellNodes = week.map((cell) => {
-        const { E3: isWork, mandatoryRest } = getShiftStatus(cell.year, cell.month, cell.day);
+        const { E3: isWork, mandatoryRest, highPayOvertime } = getShiftStatus(cell.year, cell.month, cell.day);
         const holidayInfo = getCalendarHolidayInfo(cell.year, cell.month, cell.day, state.holidayRegion);
         const lunarInfo = getLunarDateInfo(cell.year, cell.month, cell.day);
 
@@ -531,7 +532,7 @@ function initApp() {
 
         btn.setAttribute(
           'aria-label',
-          `${cell.year}年${cell.month}月${cell.day}日 農曆${lunarInfo.fullMonthDay} 星期${holidayInfo.weekdayName}${holidayAria}，E3班 ${statusText}${mandatoryRest ? "，不能加班" : ""}`,
+          `${cell.year}年${cell.month}月${cell.day}日 農曆${lunarInfo.fullMonthDay} 星期${holidayInfo.weekdayName}${holidayAria}，E3班 ${statusText}${mandatoryRest ? "，不能加班" : highPayOvertime ? "，多薪加班日" : ""}`,
         );
         btn.setAttribute('aria-pressed', String(isSelected));
 
@@ -580,6 +581,12 @@ function initApp() {
         shiftBadge.textContent = statusText;
 
         bottomRow.append(shiftBadge);
+        if (highPayOvertime) {
+          const overtimeBadge = document.createElement('span');
+          overtimeBadge.className = 'overtime-badge';
+          overtimeBadge.textContent = '多薪';
+          bottomRow.append(overtimeBadge);
+        }
         btn.append(bottomRow);
 
         btn.addEventListener('click', () => {

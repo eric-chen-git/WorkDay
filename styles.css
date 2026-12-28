@@ -544,6 +544,23 @@
     line-height: 1.2;
   }
 
+  .overtime-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: auto;
+    padding: 0.12rem 0.35rem;
+    border-radius: 0.35rem;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .overtime-badge { background: #78350f; color: #fef3c7; }
+  }
+
   .day-cell.is-work .shift-badge {
     background-color: var(--work-badge-bg);
     color: var(--work-badge-text);
